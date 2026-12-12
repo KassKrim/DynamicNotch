@@ -2,23 +2,28 @@ name: Build Latest DynamicNotch
 on: [workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
-      - name: Resolve Packages
-        run: xcodebuild -resolvePackageDependencies -project DynamicNotch.xcodeproj -scheme DynamicNotch
       - name: Build App
         run: |
+          set -o pipefail
           xcodebuild \
             -project DynamicNotch.xcodeproj \
             -scheme DynamicNotch \
             -configuration Release \
-            -destination 'generic/platform=macOS' \
             -derivedDataPath build \
+            ARCHS="x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" | tee build.log
+      - name: Print Errors if Failed
+        if: failure()
+        run: grep -E "error:|FAILED" build.log | tail -n 30
       - uses: actions/upload-artifact@v5
         with:
           name: DynamicNotch-Latest
           path: build/Build/Products/Release/DynamicNotch.app
+
