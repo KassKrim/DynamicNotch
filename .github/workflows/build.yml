@@ -4,11 +4,21 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Resolve Packages
+        run: xcodebuild -resolvePackageDependencies -project DynamicNotch.xcodeproj -scheme DynamicNotch
       - name: Build App
         run: |
-          xcodebuild -project DynamicNotch.xcodeproj -scheme DynamicNotch -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-      - uses: actions/upload-artifact@v4
+          xcodebuild \
+            -project DynamicNotch.xcodeproj \
+            -scheme DynamicNotch \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v5
         with:
           name: DynamicNotch-Latest
           path: build/Build/Products/Release/DynamicNotch.app
