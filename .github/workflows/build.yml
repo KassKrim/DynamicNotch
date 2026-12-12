@@ -1,0 +1,14 @@
+name: Build Latest DynamicNotch
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build App
+        run: |
+          xcodebuild -project DynamicNotch.xcodeproj -scheme DynamicNotch -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DynamicNotch-Latest
+          path: build/Build/Products/Release/DynamicNotch.app
